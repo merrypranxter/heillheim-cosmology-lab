@@ -112,6 +112,18 @@ h1{font-size:23px}header small{font-size:8px}
 #keys button{font-size:10px}
 #pitch{font-size:23px}
 }
+
+.hot,#sound.hot{background:#f88b9e;color:#170819;border-color:transparent}
+#readout{font:21px var(--serif)}
+#wave{font-size:14px;font-weight:bold;text-shadow:0 0 12px currentColor}
+#bands{height:60px;display:flex;gap:5px;align-items:end;background:#080710;border-radius:10px;padding:7px}
+#bands i{width:100%;height:max(3px,var(--height,0%));background:linear-gradient(to top,var(--dye),white 220%);border-radius:4px;box-shadow:0 0 12px color-mix(in srgb, var(--dye) 40%,transparent);transition:height .09s}
+#sing h2{font-size:32px}
+#micStatus{overflow-wrap:anywhere}
+#includeWrap{display:flex;align-items:center;gap:8px}
+#include{width:20px;height:20px;accent-color:#ceffbc}
+@media(max-width:420px){nav{gap:clamp(8px,4vw,16px)}nav #info{padding:0 4px 5px}nav button{font-size:14px}}
+@media(max-width:350px){nav{gap:10px}#sing h2{font-size:25px}}
 </style>
 </head>
 <body>
@@ -125,7 +137,7 @@ h1{font-size:23px}header small{font-size:8px}
 <button id="back" hidden>Show controls</button>
 </div>
 <aside>
-<nav><button data-tab="play" aria-pressed="true">Play</button><button data-tab="form">Shape</button><button data-tab="film">Video</button><button data-tab="export">Save</button><button id="info" aria-label="How it works">ⓘ</button></nav>
+<nav><button data-tab="play" aria-pressed="true">Play</button><button data-tab="sing">Sing</button><button data-tab="form">Shape</button><button data-tab="film">Video</button><button data-tab="export">Save</button><button id="info" aria-label="How it works">ⓘ</button></nav>
 <div id="play" class="section">
 <div id="keys"></div>
 <div><div class="spread"><span id="voiceName"></span><span id="pitch"></span></div>
@@ -134,6 +146,18 @@ h1{font-size:23px}header small{font-size:8px}
 <div class="row"><button id="solo">Solo</button><button id="triad">4 ∶ 5 ∶ 6</button><button id="choir">All seven</button></div>
 <div class="spread"><span id="beat" class="label"></span><select id="oct" aria-label="Octave"><option value="41">−41 oct.</option><option selected value="40">−40 oct.</option><option value="39">−39 oct.</option></select></div>
 <p>Tap a color to switch it on or off. Try the 4 ∶ 5 ∶ 6 chord, then nudge indigo by 1 nm and listen for the wobble.</p>
+</div>
+<div id="sing" class="section" hidden>
+<div class="spread"><h2>Sing in <i>color</i></h2><button id="tryVoice" class="plain">Try a vowel</button></div>
+<div class="row"><button id="mic" class="primary">Start mic</button><button id="openAudio">Open audio</button></div>
+<input type="file" id="audioFile" hidden accept="audio/*,video/*">
+<div id="bands" aria-hidden="true"></div>
+<div class="spread"><span id="readout">Hum a note</span><span class="label" id="wave"></span></div>
+<div class="spread"><label for="mode">Light mapping</label><select id="mode"><option value="fold">Fold octaves</option><option value="strict">Exact ×2⁴⁰</option></select></div>
+<label><span class="spread">Afterglow <output id="seconds">4.0 s</output></span><input type="range" id="trail" min=".5" max="12" step=".5" value="4"></label>
+<label><span class="spread">Sensitivity <output id="db">0 dB</output></span><input type="range" id="boost" min="-24" max="36" value="0"></label>
+<p id="micStatus" role="status">Try one long “oooh” and open it into “aaah.” The brightest peak is shown above. Each ring remembers a moment of your voice.</p>
+<p>Audio stays on this device. The mic never plays through your speakers. Use Save to include your voice in a recording.</p>
 </div>
 <div id="form" class="section" hidden>
 <div class="row"><button id="mutate" class="primary">Mutate</button><button id="random">Random</button><button id="undo">Undo</button></div>
@@ -154,7 +178,7 @@ h1{font-size:23px}header small{font-size:8px}
 <div class="spread"><label for="ratio">Frame</label><select id="ratio"><option value="auto">Fit stage</option><option value="portrait">9 ∶ 16 portrait</option><option value="square">1 ∶ 1 square</option><option value="wide">16 ∶ 9 wide</option></select></div>
 <p id="size"></p>
 <div class="row"><button id="still">Save PNG</button><button id="record">Record</button></div>
-<p id="recordNote">Tap Listen before recording to include the tones. Play the colors while recording, then tap Stop. Keep this tab open.</p>
+<label id="includeWrap" hidden><input id="include" type="checkbox">Include input audio in video</label><p id="recordNote">Tap Listen before recording to include the tones. Play the colors while recording, then tap Stop. Keep this tab open.</p>
 <button id="last" hidden>Reopen last capture</button>
 </div>
 <hr>
@@ -166,7 +190,7 @@ h1{font-size:23px}header small{font-size:8px}
 <p>We chose a wavelength for each of seven colors. Divide the speed of light by that wavelength in meters, then halve the result <span id="depth"></span> times. The instrument plays that frequency, even between piano keys.</p>
 <table><thead><tr><th>Voice</th><th>nm</th><th>Hz</th><th>Nearest</th></tr></thead><tbody></tbody></table>
 <p>660, 528 and 440 nm give an exact major chord. Red’s third harmonic meets indigo’s second. Bending either one separates those overtones. At normal motion speed the iris traces that difference at 1/16 speed, capped at 1.4 cycles per second. Each membrane moves at its own pitch divided by 4,096.</p>
-<p>RGB pigments approximate the colors on screen. The chakra names give this artwork its imagery. The tuning is an artistic choice, with no claim of physical activation.</p>
+<p>Sing reverses the conversion. Exact mode raises every peak by 40 octaves and keeps 380–700 nm. Fold octaves chooses the smallest whole octave shift that reaches at least the red edge, skipping peaks that overshoot violet. The display reports the strongest mapped peak, which can be an overtone.</p><p>RGB pigments approximate the colors on screen. The chakra names give this artwork its imagery. The tuning is an artistic choice, with no claim of physical activation.</p>
 <p class="label">Atlas Expansion · Astral Trash (Merry)</p></dialog>
 <dialog id="save"><div class="spread"><h2>Capture</h2><button onclick="this.closest('dialog').close()">Close</button></div><div id="result"></div><div class="row"><button id="share">Share</button><a class="file" id="download">Download</a></div></dialog>
 <script id="frag" type="x-shader/x-fragment">
@@ -180,6 +204,9 @@ uniform vec4 shape; // folds, torsion, etching, lens
 uniform float t;
 uniform float slip; // phase of red's third partial against indigo's second
 uniform float faceting;
+uniform vec4 history[48]; // new sound at the pupil, older sound near the edge
+uniform vec3 singer; // mode, intensity, pitch
+
 #ifdef GL_ES
 uniform sampler2D movie;
 uniform float wet;
@@ -198,6 +225,18 @@ void main(){
   float cut=log(1.18-.59*facets);
   float d=l+faceting*(cut+.16*cos(3.*k+time+2.*l))+
     .112*(sin(k+slip)-vane)*voice[0].w*voice[5].w+.12*fan+.048*cos(2.*k-2.3*l+time)+.06*sin(5.*l-time+.7*fan);
+  vec4 echo=vec4(0.);
+  float shard=0.;
+  if(singer.x>.5){
+    float drift=.14*sin(k+singer.z+1.2*l)+.07*sin(2.*k+time);
+    float age=clamp((r-.07+drift*r)*25.,0.,46.99);
+    int u=int(age);
+    echo=mix(history[u],history[u+1],fract(age));
+    echo.w*=1.-smoothstep(37.,47.,age);
+    float arch=abs(sin(k+2.7*d+.55*echo.w));
+    shard=abs(sin(2.*k+4.1*d+3.*arch+singer.z));
+    d+=.21*echo.w*(arch-.5)+.13*shard+.095*sin(k+time)*singer.y;
+  }
   float wing=sin(k+b*.65*sin(4.*d+time)+.33*sin(2.*k));
   vec3 light=vec3(0.);
   float mem=0.;
@@ -232,8 +271,16 @@ void main(){
   }
   float az=abs(sin(2.*k+1.9*mem));
   light+=.18*light.gbr*ridge(az,25.)*shape.z;
+  if(singer.x>.5){
+    float enamel=ridge(shard-.46,210.);
+    float seam=ridge(shard-.12,440.);
+    light*=.9-.56*seam;
+    light+=echo.w*(echo.rgb*(.04+.67*enamel+1.47*seam+.095*shard)+.22*seam);
+    light+=vec3(.028,.02,.061)*(.2+enamel+.3*seam);
+  }
   float aperture=smoothstep(.046,.19,r+.018*fan)*(1.-smoothstep(1.,2.35,r));
   light*=aperture;
+  if(singer.x>.5)light=pow(max(light,vec3(0.)),vec3(1.33));
   vec3 rgb=1.-exp(-1.44*light);
 #ifdef GL_ES
   if(wet>0.){
@@ -284,8 +331,9 @@ const note=i=>{
 function checkpoint(){setMsg('');undo.push(JSON.stringify(S));if(undo.length>40)undo.shift();$('undo').disabled=false}
 function setMsg(s){$('status').textContent=s}
 function setSound(){
+ if(session)voiceUI();
  $('sound').setAttribute('aria-pressed',listening);
- $('sound').querySelector('span').textContent=listening?'Mute':'Listen';
+ if(!session)$('sound').querySelector('span').textContent=listening?'Mute':'Listen';
  if(!audio)return;
  const t=audio.currentTime;
  master.gain.setTargetAtTime(listening?+$('volume').value*.00092:0,t,.028);
@@ -294,8 +342,7 @@ function setSound(){
   v.gain.setTargetAtTime(S.on[j]*amp/Math.sqrt(Math.max(1,count()/3)),t,.048);
  });
 }
-async function listen(){
- try{
+function ensureAudio(){
  if(!audio){
   audio=new (window.AudioContext||window.webkitAudioContext)();
   master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
@@ -307,11 +354,15 @@ async function listen(){
    oscs.push({o,v,j,k,amp});
   }
  }
- await audio.resume();listening=!listening;setSound();
+}
+async function listen(){
+ if(session){closeVoice();return}
+ try{
+ ensureAudio();await audio.resume();if(!session){listening=!listening;setSound()}
  }catch(e){setMsg('Audio is unavailable in this browser. Open in Safari or Chrome.')}
 }
 $('sound').onclick=listen;
-$('volume').oninput=setSound;
+$('volume').oninput=()=>{if(session)voiceUI();else setSound()};
 const keys=names.map((name,i)=>{
  const el=document.createElement('button');el.textContent=short[i];el.setAttribute('aria-label',name+' · '+labels[i]);$('keys').append(el);
  el.onclick=()=>{checkpoint();S.sel=i;if(S.on[i]&&count()===1)setMsg('One voice stays on. Use Mute for silence.');else{S.on[i]^=1;setMsg('')}sync()};
@@ -378,20 +429,21 @@ $('info').onclick=()=>{
  $('about').showModal();
 };
 const tabs=document.querySelectorAll('[data-tab]');
-tabs.forEach(el=>el.onclick=()=>tabs.forEach(b=>{b.setAttribute('aria-pressed',b===el);$(b.dataset.tab).hidden=b!==el}));
+tabs.forEach(el=>el.onclick=()=>{if(el.dataset.tab==='play')closeVoice();tabs.forEach(b=>{b.setAttribute('aria-pressed',b===el);$(b.dataset.tab).hidden=b!==el})});
 let drag;
 canvas.onpointerdown=e=>{
  if(drag)return;
- checkpoint();drag={x:e.clientX,y:e.clientY,id:e.pointerId,w:S.nm[S.sel],b:S.shape[1]};
+ checkpoint();drag={x:e.clientX,y:e.clientY,id:e.pointerId,lens:S.shape[3],w:S.nm[S.sel],b:S.shape[1]};
  canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return;
  S.shape[1]=clamp(drag.b+(e.clientY-drag.y)/canvas.clientHeight*5,-3,3);
+ if(session){S.shape[3]=clamp(drag.lens+(e.clientX-drag.x)/canvas.clientWidth,.45,1.7);updateShape();return}
  bend(drag.w+(e.clientX-drag.x)/canvas.clientWidth*26);
  $('hint').textContent=S.nm[S.sel]+' nm · '+hz(S.sel).toFixed(2)+' Hz';
 };
-canvas.onlostpointercapture=()=>{drag=null;$('hint').textContent='Drag to bend pitch & twist'};
+canvas.onlostpointercapture=()=>{drag=null;if(session)return;$('hint').textContent='Drag to bend pitch & twist'};
 function pauseUI(){
  $('pause').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(frozen?'M6 4l13 8-13 8Z':'M8 5v14m8-14v14')+'"/></svg>';
  $('pause').setAttribute('aria-label',frozen?'Resume motion':'Pause motion');
@@ -427,7 +479,7 @@ function init(){
  shader(gl.FRAGMENT_SHADER,$('frag').textContent);
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
- for(const k of ['res','voice','tone','shape','t','slip','faceting','wet','cover'])U[k]=gl.getUniformLocation(prog,k);
+ for(const k of ['res','voice','tone','shape','t','slip','faceting','singer','history','wet','cover'])U[k]=gl.getUniformLocation(prog,k);
  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
@@ -438,13 +490,14 @@ const voices=new Float32Array(28),tones=new Float32Array(14);
 function draw(){
  const w=canvas.width,h=canvas.height,ar=w/h,v=video.videoWidth/video.videoHeight;
  const wet=hasClip&&video.readyState>=2?+$('mix').value/100:0;
- const strength=1/Math.sqrt(Math.max(1,count()/3));
+ const active=session?levels:S.on,lambda=session?dyes:S.nm;
+ const strength=session?1.42/Math.sqrt(Math.max(1,levels.reduce((x,y)=>x+y,0)/2.8)):1/Math.sqrt(Math.max(1,count()/3));
  if(ctx){
   ctx.save();ctx.fillStyle='#080611';ctx.fillRect(0,0,w,h);ctx.translate(w/2,h/2);
   if(wet){ctx.globalAlpha=wet;const width=Math.max(w,h*v);ctx.drawImage(video,-width/2,-width/v/2,width,width/v)}
   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.43;
-  for(let j=0;j<7;j++)if(S.on[j]){
-   ctx.strokeStyle=ink(S.nm[j]);
+  for(let j=0;j<7;j++)if(active[j]>.01){ctx.globalAlpha=.43*active[j];
+   ctx.strokeStyle=ink(lambda[j]);
    for(let n=0;n<36;n++){ctx.beginPath();for(let k=0;k<=480;k++){
     const a=k/480*tau,r=Math.min(w,h)*(.05+n/65+.06*Math.cos(a*S.shape[0]+phase[j]+n*S.shape[1]*.08+j))/S.shape[3];
     ctx.lineTo(r*Math.cos(a),r*Math.sin(a));
@@ -453,9 +506,10 @@ function draw(){
  }
  gl.viewport(0,0,w,h);
  for(let i=0;i<7;i++){
-  voices.set(pigment(S.nm[i]),i*4);voices[4*i+3]=S.on[i]*strength;
-  tones[2*i]=660/S.nm[i];tones[2*i+1]=phase[i];
+  voices.set(pigment(lambda[i]),i*4);voices[4*i+3]=active[i]*strength;
+  tones[2*i]=660/lambda[i];tones[2*i+1]=phase[i];
  }
+ gl.uniform3f(U.singer,session?1:0,energy,after);if(session)gl.uniform4fv(U.history,ribbon);
  gl.uniform2f(U.res,w,h);gl.uniform4fv(U.voice,voices);gl.uniform2fv(U.tone,tones);
  gl.uniform4f(U.shape,S.shape[0],S.shape[1],S.shape[2],S.shape[3]);
  gl.uniform1f(U.faceting,S.shape[4]);gl.uniform1f(U.t,elapsed);gl.uniform1f(U.slip,slip);
@@ -470,11 +524,12 @@ function tick(now){
  requestAnimationFrame(tick);
  if(document.hidden){prev=now;return}
  if(!dirty&&now-prev<31)return;
- const dt=Math.min(.14,Math.max(0,now-prev)/1000)*S.shape[5];prev=now;
+ const wall=Math.min(.25,Math.max(0,now-prev)/1000),dt=Math.min(.14,wall)*S.shape[5];prev=now;
  if(!frozen){
+  if(session)analyse(now,wall);
   elapsed+=dt;
-  for(let i=0;i<7;i++)phase[i]=(phase[i]+dt*tau*hz(i)/4096)%tau;
-  const beat=S.on[0]&&S.on[5]?3*hz(0)-2*hz(5):0;
+  for(let i=0;i<7;i++)phase[i]=(phase[i]+dt*tau*(session?299792458e9/dyes[i]/2**40:hz(i))/4096)%tau;
+  const beat=!session&&S.on[0]&&S.on[5]?3*hz(0)-2*hz(5):0;
   slip=(slip+dt*tau*clamp(beat/16,-1.4,1.4))%tau;
  }
  if(dirty||!frozen||rec)draw();dirty=false;
@@ -516,11 +571,12 @@ $('share').onclick=async()=>{try{await navigator.share({files:[lastFile]})}catch
 $('still').onclick=()=>{draw();canvas.toBlob(blob=>showCapture(blob,'png'),'image/png')};
 const supported=window.MediaRecorder&&canvas.captureStream;
 if(!supported){$('record').disabled=true;$('recordNote').textContent='Live recording is unavailable in this browser. PNG capture is available.'}
-let timer;
+let timer,recordSource;
 function finishUI(stream){
+ if(recordSource){if(session?.node===recordSource.node)recordSource.node.disconnect(recordSource.out);recordSource=null}
  clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());rec=null;
  $('ratio').disabled=$('still').disabled=$('record').disabled=false;
- $('record').textContent='Record';$('record').classList.remove('live');$('hint').textContent='Drag to bend pitch & twist';resize();
+ $('record').textContent='Record';$('record').classList.remove('live');$('hint').textContent='Drag to bend pitch & twist';resize();voiceUI();
 }
 function stop(){
  if(!rec||rec.state==='inactive')return;
@@ -532,8 +588,12 @@ $('record').onclick=()=>{
  let stream;
  try{
   draw();stream=canvas.captureStream(30);
-  const withAudio=!!(listening&&dest);
-  if(withAudio)stream.addTrack(dest.stream.getAudioTracks()[0].clone());
+  const withAudio=session?!!(session.node&&$('include').checked):!!(listening&&dest);
+  if(withAudio&&session){
+   const out=audio.createMediaStreamDestination();
+   session.node.connect(out);recordSource={node:session.node,out};
+   stream.addTrack(out.stream.getAudioTracks()[0]);
+  }else if(withAudio)stream.addTrack(dest.stream.getAudioTracks()[0].clone());
   const format=['video/mp4;codecs=avc1.42E01F'+(withAudio?',mp4a.40.2':''),'video/mp4','video/webm;codecs=vp9'+(withAudio?',opus':''),'video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
   rec=new MediaRecorder(stream,{...(format?{mimeType:format}:{}),videoBitsPerSecond:12000000});
   const parts=[];let failed=false;
@@ -544,7 +604,7 @@ $('record').onclick=()=>{
    if(!failed)showCapture(new Blob(parts,{type:mime}),mime.includes('mp4')?'mp4':'webm');
   };
   rec.onerror=()=>{failed=true;setMsg('Recording failed. Try Save PNG or a shorter clip.');stop()};
-  rec.start(1000);dirty=true;const started=performance.now();
+  rec.start(1000);voiceUI();dirty=true;const started=performance.now();
   $('ratio').disabled=$('still').disabled=true;$('record').classList.add('live');
   function update(){
    const s=Math.floor((performance.now()-started)/1000);
@@ -555,9 +615,184 @@ $('record').onclick=()=>{
 };
 document.addEventListener('visibilitychange',()=>{
  prev=performance.now();
- if(document.hidden){stop();if(listening){listening=false;setSound()}if(hasClip)video.pause()}
+ if(document.hidden){stop();closeVoice();if(listening){listening=false;setSound()}if(hasClip)video.pause()}
  else if(hasClip&&!frozen)video.play().catch(()=>setMsg('Resume the clip with the play button.'));
 });
+// Invert the optical tuning, keeping only wavelengths inside the chosen range.
+// A gap between adjacent visible octaves is real. Do not invent a color for it.
+function toLight(freq,strict){
+ const oct=strict?40:Math.ceil(Math.log2(299792458e9/(700*freq)));
+ const nm=299792458e9/freq/2**oct;
+ if(nm<380||nm>700)return null;
+ const i=nm>=625?0:nm>=590?1:nm>=566?2:nm>=495?3:nm>=451?4:nm>=425?5:6;
+ return {freq,nm,oct,i};
+}
+// Interpolate the apex in log amplitude. Keep distinct peaks instead of
+// treating spectral leakage from one sinusoid as lots of colored voices.
+function spectrum(bins,spacing,strict,gain){
+ const peaks=Array(7).fill(null);
+ let top=null,raw=-Infinity;
+ for(let k=Math.max(2,Math.ceil(65/spacing));k<Math.min(bins.length-1,6000/spacing);k++){
+  const a=bins[k-1],b=bins[k],c=bins[k+1];
+  if(b+gain< -65||b<=a||b<c)continue;
+  raw=Math.max(raw,b+gain);
+  const offset=Number.isFinite(a+c)?clamp(.5*(a-c)/(a-2*b+c),-.5,.5):0;
+  const p=toLight((k+offset)*spacing,strict);
+  if(!p)continue;
+  p.db=b+gain;
+  if(!peaks[p.i]||peaks[p.i].db<p.db)peaks[p.i]=p;
+  if(!top||top.db<p.db)top=p;
+ }
+ return {peaks,top,raw};
+}
+const levels=new Float32Array(7),dyes=base.slice(),ribbon=new Float32Array(48*4);
+const bars=names.map((name,i)=>{
+ const b=document.createElement('i');b.style.setProperty('--dye',ink(base[i]));$('bands').appendChild(b);return b;
+});
+let session=null,stamp=0,uiTime=0,after=0,energy=0;
+function clearPaint(){
+ levels.fill(0);ribbon.fill(0);stamp=0;energy=0;after=0;
+ bars.forEach(b=>b.style.setProperty('--height','0%'));
+ dirty=true;
+}
+function paint(bins,spacing,dt,strict,gain,life){
+ const {peaks,top,raw}=spectrum(bins,spacing,strict,gain);
+ const color=[0,0,0];let weight=0;
+ const gate=Math.max(-65,raw-35);
+ let energyNow=0;
+ peaks.forEach((p,i)=>{
+  let level=0;
+  if(p&&p.db>gate){
+   level=clamp((p.db-gate)/32,0,1)**1.7*clamp((p.db+72)/46,0,1);
+   dyes[i]+=(p.nm-dyes[i])*(levels[i]<.03?1:1-Math.exp(-dt*22));
+   const c=pigment(p.nm);
+   for(let k=0;k<3;k++)color[k]+=c[k]*level*level;
+   weight+=level*level;
+   energyNow=Math.max(energyNow,level);
+  }
+  levels[i]+=(level-levels[i])*(1-Math.exp(-dt/(level>levels[i] ? .065 : .1+life*.055)));
+ });
+ energy+=(energyNow-energy)*(1-Math.exp(-dt*9));
+ stamp+=dt*48/life;
+ const n=Math.min(48,Math.floor(stamp));
+ if(n){
+  ribbon.copyWithin(4*n,0);
+  stamp-=n;
+ }
+ for(let i=0;i<Math.max(n,1);i++){
+  for(let c=0;c<3;c++)ribbon[4*i+c]=color[c]/Math.max(.01,weight);
+  ribbon[4*i+3]=energyNow;
+ }
+ if(top)after+=(Math.log2(top.freq/220)*.7-after)*(1-Math.exp(-dt*6));
+ return {top,raw};
+}
+function analyse(now,dt){
+ const s=session;
+ if(!s?.analyser)return;
+ s.analyser.getFloatFrequencyData(s.bins);
+ const {top,raw}=paint(s.bins,audio.sampleRate/s.analyser.fftSize,dt,$('mode').value==='strict',+$('boost').value,+$('trail').value);
+ if(now-uiTime<70)return;
+ uiTime=now;
+ bars.forEach((b,i)=>{
+  b.style.setProperty('--dye',ink(dyes[i]));
+  b.style.setProperty('--height',Math.round(100*levels[i])+'%');
+ });
+ $('readout').textContent=top?top.freq.toFixed(1)+' Hz · +'+top.oct+' oct.':raw> -65?'Outside visible range':'Listening…';
+ $('wave').style.color=top?ink(top.nm):'';
+ $('wave').textContent=top?top.nm.toFixed(1)+' nm':'';
+}
+function voiceUI(){
+ const s=session;
+ $('mic').textContent=s?'Stop '+(s.kind==='mic'?'mic':'audio'):'Start mic';
+ $('mic').classList.toggle('hot',!!s);
+ $('openAudio').disabled=$('tryVoice').disabled=!!s||!!rec;
+ $('mic').disabled=!!rec&&!s;
+ $('sound').querySelector('span').textContent=s?(s.kind==='mic'?'Stop mic':'Stop'):listening?'Mute':'Listen';
+ $('sound').classList.toggle('hot',!!s);
+ $('hint').textContent=s?'Drag to twist & zoom':'Drag to bend pitch & twist';
+ $('includeWrap').hidden=!s;
+ $('include').disabled=!!rec;
+ if(supported)$('recordNote').textContent=s?'The picture follows the sound. Choose whether to save the sound too.':'Tap Listen before recording to include the tones. Play the colors while recording, then tap Stop. Keep this tab open.';
+ $('volume').disabled=s?.kind==='mic';
+ if(s?.monitor)s.monitor.gain.value=+$('volume').value/100;
+ if(!s){$('readout').textContent='Hum a note';$('wave').textContent=''}
+}
+function closeVoice(message='Input stopped.'){
+ const s=session;if(!s)return;
+ session=null;
+ if(rec)stop();
+ s.stream?.getTracks().forEach(t=>t.stop());
+ if(s.player){s.player.pause();s.player.removeAttribute('src');s.player.load()}
+ if(s.url)URL.revokeObjectURL(s.url);
+ if(s.kind==='demo')try{s.node?.stop()}catch{}
+ for(const node of [s.node,s.analyser,s.monitor])node?.disconnect();
+ clearPaint();voiceUI();$('micStatus').textContent=message;
+}
+// Three synthetic vowels on a continuous pitch glide for a mic-free test.
+function vowel(sr){
+ const buf=audio.createBuffer(1,sr*12,sr),data=buf.getChannelData(0);
+ let ph=0;
+ for(let i=0;i<data.length;i++){
+  const t=i/sr,f=220+53*Math.sin(Math.PI*clamp((t-3)/8,0,1))**2+1.2*Math.sin(4*tau*t);
+  const shape=.5-.5*Math.cos(t*tau/6);
+  ph+=tau*f/sr;
+  let y=0;
+  for(let j=1;j<=12;j++){
+   const hz=f*j;
+   const v1=(hz-330-460*shape)/125,v2=(hz-2200+1080*shape)/200;
+   y+=Math.sin(j*ph)*(.24/j+.26/(1+v1*v1)+.15/(1+v2*v2));
+  }
+  data[i]=.59*y*Math.min(1,t*5,(12-t)*5)*(.73+.23*Math.sin(t*tau/3))*clamp((Math.abs(t-5)-.36)*4,0,1);
+ }
+ return buf;
+}
+async function beginVoice(kind,file){
+ if(session||rec)return;
+ const s={kind};session=s;
+ listening=false;setSound();clearPaint();$('include').checked=false;voiceUI();
+ $('micStatus').textContent=kind==='mic'?'Waiting for microphone access…':'Opening sound…';
+ try{
+  if(kind==='mic'&&!navigator.mediaDevices?.getUserMedia)throw Error('Use the HTTPS site for microphone access, or open a recording here.');
+  ensureAudio();
+  const resume=audio.resume().catch(()=>false);
+  if(kind==='mic'){
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+   if(session!==s){stream.getTracks().forEach(t=>t.stop());return}
+   s.stream=stream;
+   stream.getAudioTracks()[0].onended=()=>{if(session===s)closeVoice('Microphone disconnected.')};
+   s.node=audio.createMediaStreamSource(stream);
+  }else if(kind==='file'){
+   s.player=new Audio();s.player.loop=true;s.url=URL.createObjectURL(file);s.player.src=s.url;
+   s.node=audio.createMediaElementSource(s.player);
+  }else{
+   s.node=audio.createBufferSource();s.node.buffer=vowel(audio.sampleRate);s.node.loop=true;
+  }
+  s.analyser=audio.createAnalyser();s.analyser.fftSize=audio.sampleRate>64000?8192:4096;s.analyser.smoothingTimeConstant=.15;
+  s.bins=new Float32Array(s.analyser.frequencyBinCount);
+  s.node.connect(s.analyser);
+  // Only files and the synthetic vowel can reach the loudspeakers.
+  if(kind!=='mic'){
+   s.monitor=audio.createGain();s.monitor.gain.value=+$('volume').value/100;
+   s.node.connect(s.monitor);s.monitor.connect(audio.destination);
+   if(kind==='file')await s.player.play();else s.node.start();
+  }
+  if(await resume===false)throw Error('Audio paused. Tap to try again.');if(session!==s)return;
+  if(frozen){frozen=false;pauseUI();if(hasClip)video.play().catch(()=>{})}
+  $('micStatus').textContent=kind==='mic'?'Mic on. Hold a note and change vowels.':kind==='demo'?'Synthetic vowel glide · looping':'Looping · '+file.name;
+  voiceUI();dirty=true;
+ }catch(e){
+  if(session===s)closeVoice(e.name==='NotAllowedError'?'Access denied. Allow mic access in browser settings, or open audio.':kind==='file'?'Could not play this file. Try WAV, MP3 or M4A.':e.message||'Input unavailable.');
+ }
+}
+$('mic').onclick=()=>session?closeVoice():beginVoice('mic');
+$('tryVoice').onclick=()=>beginVoice('demo');
+$('openAudio').onclick=()=>$('audioFile').click();
+$('audioFile').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)beginVoice('file',file)};
+$('mode').onchange=clearPaint;
+$('trail').oninput=()=>$('seconds').textContent=(+$('trail').value).toFixed(1)+' s';
+$('boost').oninput=()=>$('db').textContent=$('boost').value+' dB';
+window.addEventListener('pagehide',()=>closeVoice());
+
 try{init();resize();sync();pauseUI();requestAnimationFrame(tick)}
 catch(e){console.error(e);setMsg('This browser could not start the artwork. Try a browser with WebGL 2.')}
 </script>
