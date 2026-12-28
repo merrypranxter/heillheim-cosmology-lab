@@ -12,6 +12,17 @@ Play seven colors as a glass organ. A single moving iris collects the contributi
 4. Use **Shape** to change the geometry, mutate it or randomize the combination. **Video** loops and refracts a local clip. The original soundtrack stays muted.
 5. In **Save**, choose a frame and capture a PNG or record your performance. Enable sound before recording to include the instrument. The browser chooses the supported MP4 or WebM encoder. Leave the tab visible, then press Stop to download or share. Captures and settings stay in memory until you reload.
 
+## Sing in color
+
+Open **Sing** and try a synthetic vowel, open a local recording, or enable the microphone on the HTTPS site. The synthetic glide is generated inside the instrument. Try holding a steady pitch while moving between “oo” and “ah.” The partials that carry the most energy change as you move your mouth. The seven meters represent those spectral bands, and the strongest mapped peak supplies the numerical readout. This peak can be an overtone.
+
+- **Fold octaves** chooses the smallest integer octave lift that reaches the red edge at 700 nm. Frequencies that then overshoot 380 nm are omitted. This is the default for voices.
+- **Exact ×2⁴⁰** applies precisely forty doublings to every detected peak. Only about 389.5 to 717.5 Hz maps to the selected visible range. A low voice can still paint through its overtones.
+- **Afterglow** controls how long the color history takes to travel from the pupil to the outer glass. **Sensitivity** adjusts analysis gain. Drag horizontally for zoom and vertically for twist.
+- **Shape**, **Video**, and **Save** keep the live input running. Return to **Play**, use the stop control, or hide the page to end the input. The instrument processes audio locally and does not monitor live microphone sound through the speakers. In **Save**, enable **Include input audio in video** before recording if you want the input soundtrack. The switch starts off for each session.
+
+The analyser uses 4,096 samples (8,192 above 64 kHz) and estimates peaks by fitting a parabola to three neighboring log amplitudes. The shader follows the strongest peak per color band and a 48-sample radial history. Colors and frequency estimates are approximate. A useful calibration check is a 220 Hz sinusoid. Fold mode should report about 620 nm at +41 octaves. Exact mode should show no visible peak. A 440 Hz sinusoid should reach the same color at +40 in both modes.
+
 ## Tuning
 
 For a vacuum wavelength in nanometers, the base pitch in hertz is
